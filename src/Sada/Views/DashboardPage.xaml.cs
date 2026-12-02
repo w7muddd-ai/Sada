@@ -105,7 +105,7 @@ public partial class DashboardPage : UserControl
 
     private static void Press(Border tile, bool down)
     {
-        if (tile.RenderTransform is not ScaleTransform st) return;
+        if (tile.RenderTransform is not ScaleTransform st) return; if (st.IsFrozen) tile.RenderTransform = st = st.Clone();
         var to = down ? 0.94 : 1.0;
         var anim = new DoubleAnimation(to, TimeSpan.FromMilliseconds(down ? 90 : 180))
         {
@@ -121,7 +121,7 @@ public partial class DashboardPage : UserControl
         if (item is not DeckButton btn || CurrentPage?.Buttons.Contains(btn) != true) return;
         if (Tiles.ItemContainerGenerator.ContainerFromItem(btn) is not ContentPresenter cp) return;
         if (VisualTreeHelper.GetChildrenCount(cp) == 0 || VisualTreeHelper.GetChild(cp, 0) is not Border tile) return;
-        if (tile.RenderTransform is not ScaleTransform st) return;
+        if (tile.RenderTransform is not ScaleTransform st) return; if (st.IsFrozen) tile.RenderTransform = st = st.Clone();
 
         var pulse = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(380) };
         pulse.KeyFrames.Add(new EasingDoubleKeyFrame(0.92, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(90))));
