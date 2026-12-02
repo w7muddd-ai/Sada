@@ -1,0 +1,22 @@
+<Application x:Class="Sada.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Sada.Core"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- index 0 = color theme, swapped at runtime by ThemeManager -->
+                <ResourceDictionary Source="Themes/Dark.xaml"/>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <c:TileBrushConverter x:Key="TileBrush"/>
+            <c:HexToBrushConverter x:Key="HexBrush"/>
+            <c:BoolToVisibilityConverter x:Key="Vis"/>
+            <c:BoolToVisibilityConverter x:Key="InvVis" Invert="True"/>
+            <c:ScaleConverter x:Key="Scale"/>
+            <c:FractionConverter x:Key="Fraction"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

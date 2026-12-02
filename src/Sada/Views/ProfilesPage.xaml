@@ -1,0 +1,97 @@
+<UserControl x:Class="Sada.Views.ProfilesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Sada.Localization"
+             xmlns:m="clr-namespace:Sada.Models">
+    <Grid Margin="30,6,30,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,22">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource GhostButton}" Click="Import_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE8B5;" FontSize="12"/>
+                        <TextBlock Text="{l:L Prof_Import}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Click="New_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="12"/>
+                        <TextBlock Text="{l:L Prof_New}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="{l:L Nav_Profiles}" Style="{StaticResource H1}"/>
+                <TextBlock Text="{l:L Prof_Subtitle}" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="Cards">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type m:Profile}">
+                        <Border x:Name="Card" Width="300" Margin="0,0,16,16" CornerRadius="16" Padding="18"
+                                Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Border x:Name="ActiveBadge" DockPanel.Dock="Right" CornerRadius="10" Padding="10,3" VerticalAlignment="Top"
+                                            Background="{DynamicResource AccentSoftBrush}" Visibility="Collapsed">
+                                        <TextBlock Text="{l:L Prof_Active}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                    <Button Width="48" Height="48" Padding="0" Background="{DynamicResource AccentGradient}"
+                                            HorizontalAlignment="Left" Tag="{Binding}" Click="Glyph_Click"
+                                            ToolTip="{l:L Prof_ChangeIcon}">
+                                        <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="20"
+                                                   Foreground="{DynamicResource OnAccentBrush}"/>
+                                    </Button>
+                                </DockPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" Margin="0,14,0,2"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="12">
+                                    <Run Text="{Binding ButtonCount, Mode=OneWay}"/>
+                                    <Run Text="{l:L Prof_Buttons}"/>
+                                    <Run Text="·"/>
+                                    <Run Text="{Binding HotkeyCount, Mode=OneWay}"/>
+                                    <Run Text="{l:L Prof_Shortcuts}"/>
+                                    <Run Text="·"/>
+                                    <Run Text="{Binding Pages.Count, Mode=OneWay}"/>
+                                    <Run Text="{l:L Prof_Pages}"/>
+                                </TextBlock>
+
+                                <Button x:Name="ActivateBtn" Style="{StaticResource PrimaryButton}" Margin="0,16,0,0"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        Content="{l:L Prof_Activate}" Tag="{Binding}" Click="Activate_Click"/>
+
+                                <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,14,0,10"/>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE8AC;" ToolTip="{l:L Menu_Rename}" Tag="{Binding}" Click="Rename_Click"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="{l:L Menu_Duplicate}" Tag="{Binding}" Click="Duplicate_Click"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE898;" ToolTip="{l:L Prof_Export}" Tag="{Binding}" Click="Export_Click"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE945;" ToolTip="{l:L Prof_OnActivate}" Tag="{Binding}" Click="OnActivate_Click"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE76B;" ToolTip="{l:L Menu_MoveLeft}" Tag="{Binding}" Click="MoveLeft_Click"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE76C;" ToolTip="{l:L Menu_MoveRight}" Tag="{Binding}" Click="MoveRight_Click"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="{l:L Menu_Delete}" Tag="{Binding}" Click="Delete_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="ActiveBadge" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="ActivateBtn" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

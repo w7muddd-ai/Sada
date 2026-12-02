@@ -1,0 +1,29 @@
+<UserControl x:Class="Sada.Views.Controls.HotkeyBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Sada.Localization">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Border x:Name="Box" Height="38" CornerRadius="8" BorderThickness="1" Padding="12,0"
+                Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}">
+            <Grid>
+                <TextBlock x:Name="ComboText" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                           FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                <TextBlock x:Name="Placeholder" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
+                           Text="{l:L Hk_None}"/>
+            </Grid>
+        </Border>
+        <Button x:Name="RecordBtn" Grid.Column="1" Margin="8,0,0,0" Click="Record_Click" MinWidth="110">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="RecDot" Width="9" Height="9" Fill="{DynamicResource DangerBrush}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="RecordText" Text="{l:L Hk_Record}" Margin="8,0,0,0"/>
+            </StackPanel>
+        </Button>
+        <Button x:Name="ClearBtn" Grid.Column="2" Margin="6,0,0,0" Style="{StaticResource IconButton}"
+                Content="&#xE711;" ToolTip="{l:L Hk_Clear}" Click="Clear_Click"/>
+    </Grid>
+</UserControl>

@@ -1,0 +1,148 @@
+<UserControl x:Class="Sada.Views.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Sada.Localization"
+             xmlns:m="clr-namespace:Sada.Models"
+             xmlns:root="clr-namespace:Sada"
+             AllowDrop="True" DragOver="Page_DragOver" Drop="Page_Drop">
+    <UserControl.Resources>
+        <Style x:Key="DropTabStyle" TargetType="ListBoxItem" BasedOn="{StaticResource TabItemStyle}">
+            <Setter Property="AllowDrop" Value="True"/>
+            <EventSetter Event="DragOver" Handler="Tab_DragOver"/>
+            <EventSetter Event="Drop" Handler="Tab_Drop"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="30,6,30,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- header -->
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center"
+                    Click="AddButton_Click">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="12"/>
+                    <TextBlock Text="{l:L Dash_AddButton}" Margin="8,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="{l:L Nav_Dashboard}" Style="{StaticResource H1}"/>
+                <TextBlock x:Name="Subtitle" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- pages -->
+        <DockPanel Grid.Row="1" Margin="0,20,0,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE710;"
+                    ToolTip="{l:L Dash_AddPage}" Click="AddPage_Click"/>
+            <ListBox x:Name="PageTabs" ItemContainerStyle="{StaticResource DropTabStyle}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     SelectionChanged="PageTabs_SelectionChanged" MouseRightButtonUp="PageTabs_RightClick">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type m:DeckPage}">
+                        <TextBlock Text="{Binding Name}" FontSize="12.5"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- tiles -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <ItemsControl x:Name="Tiles" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type m:DeckButton}">
+                            <Border x:Name="Tile" Tag="{Binding}" Margin="0,0,14,14" CornerRadius="18" Cursor="Hand"
+                                    Width="{Binding TileSize, Source={x:Static root:AppState.Current}}"
+                                    Height="{Binding TileSize, Source={x:Static root:AppState.Current}}"
+                                    Background="{Binding Color, Converter={StaticResource TileBrush}}"
+                                    RenderTransformOrigin="0.5,0.5" AllowDrop="True"
+                                    MouseLeftButtonDown="Tile_MouseDown" MouseMove="Tile_MouseMove"
+                                    MouseLeftButtonUp="Tile_MouseUp" MouseRightButtonUp="Tile_RightClick"
+                                    DragOver="Tile_DragOver" Drop="Tile_Drop" ToolTip="{Binding Name}">
+                                <Border.RenderTransform>
+                                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                </Border.RenderTransform>
+                                <Grid>
+                                    <!-- glossy top highlight -->
+                                    <Border CornerRadius="18">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#30FFFFFF" Offset="0"/>
+                                                <GradientStop Color="#00FFFFFF" Offset="0.55"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border x:Name="HoverOverlay" CornerRadius="18" Background="White" Opacity="0"/>
+                                    <Border x:Name="Ring" CornerRadius="18" BorderBrush="White" BorderThickness="2" Opacity="0"/>
+
+                                    <Grid Margin="10">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
+                                                   Foreground="{DynamicResource TileTextBrush}"
+                                                   FontSize="{Binding TileSize, Source={x:Static root:AppState.Current}, Converter={StaticResource Fraction}, ConverterParameter=0.28}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="{Binding IsImage, Converter={StaticResource InvVis}}"/>
+                                        <Image Source="{Binding IconImage}" RenderOptions.BitmapScalingMode="HighQuality"
+                                               Width="{Binding TileSize, Source={x:Static root:AppState.Current}, Converter={StaticResource Fraction}, ConverterParameter=0.4}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding IsImage, Converter={StaticResource Vis}}"/>
+                                        <TextBlock Grid.Row="1" Text="{Binding Name}" Foreground="{DynamicResource TileTextBrush}"
+                                                   FontSize="12" FontWeight="SemiBold" TextAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+
+                                    <Border CornerRadius="6" Background="#40000000" Padding="5,1" Margin="7"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Visibility="{Binding HasHotkey, Converter={StaticResource Vis}}">
+                                        <TextBlock Text="{Binding HotkeyText}" FontSize="9" Foreground="White"
+                                                   FlowDirection="LeftToRight"/>
+                                    </Border>
+                                    <Border CornerRadius="9" Width="18" Height="18" Margin="6" Background="{DynamicResource WarningBrush}"
+                                            HorizontalAlignment="Left" VerticalAlignment="Top"
+                                            ToolTip="{Binding HotkeyStatus}"
+                                            Visibility="{Binding HasHotkeyProblem, Converter={StaticResource Vis}}">
+                                        <TextBlock Text="!" FontWeight="Bold" FontSize="11" Foreground="Black"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <Trigger SourceName="Tile" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.08"/>
+                                    <Setter TargetName="Ring" Property="Opacity" Value="0.35"/>
+                                </Trigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- empty state -->
+                <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,60,0,0"
+                            Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xECA5;" FontSize="44" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock Text="{l:L Dash_EmptyTitle}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                    <TextBlock Text="{l:L Dash_EmptyHint}" Style="{StaticResource Muted}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="380"/>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

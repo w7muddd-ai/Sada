@@ -1,0 +1,123 @@
+<UserControl x:Class="Sada.Views.MixerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Sada.Localization"
+             xmlns:v="clr-namespace:Sada.Views"
+             xmlns:root="clr-namespace:Sada">
+    <UserControl.Resources>
+        <DataTemplate x:Key="StripTemplate" DataType="{x:Type v:MixerChannel}">
+            <Border x:Name="Strip" Width="128" Margin="0,0,12,0" CornerRadius="16" Padding="12,14"
+                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- icon + name -->
+                    <StackPanel>
+                        <Grid Width="40" Height="40" HorizontalAlignment="Center">
+                            <Border CornerRadius="12" Background="{DynamicResource Surface2Brush}"/>
+                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="18"
+                                       Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="{Binding HasIcon, Converter={StaticResource InvVis}}"/>
+                            <Image Source="{Binding Icon}" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality"
+                                   Visibility="{Binding HasIcon, Converter={StaticResource Vis}}"/>
+                            <Ellipse Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-2,0"
+                                     Fill="{DynamicResource SuccessBrush}" Stroke="{DynamicResource SurfaceBrush}" StrokeThickness="2"
+                                     Visibility="{Binding IsPlaying, Converter={StaticResource Vis}}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Margin="0,10,0,0" ToolTip="{Binding Name}"/>
+                        <TextBlock Text="{Binding Sub}" FontSize="10.5" TextAlignment="Center" Foreground="{DynamicResource MutedBrush}"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Sub}" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="1" HorizontalAlignment="Center" Margin="0,10,0,6" FontSize="20" FontWeight="Bold"
+                               FlowDirection="LeftToRight">
+                        <Run Text="{Binding Volume, Mode=OneWay, StringFormat={}{0:0}}"/><Run Text="%" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                    </TextBlock>
+
+                    <!-- slider + peak meter -->
+                    <Grid Grid.Row="2" HorizontalAlignment="Center" FlowDirection="LeftToRight" MinHeight="120">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider Style="{StaticResource VSlider}" Value="{Binding Volume}" SmallChange="1" LargeChange="10"
+                                PreviewMouseWheel="Slider_Wheel"/>
+                        <Border Grid.Column="1" Width="5" CornerRadius="2.5" Margin="8,9,0,9" Background="{DynamicResource Surface2Brush}">
+                            <Border CornerRadius="2.5" Background="{DynamicResource AccentGradient}" RenderTransformOrigin="0.5,1">
+                                <Border.RenderTransform>
+                                    <ScaleTransform ScaleY="{Binding Peak}"/>
+                                </Border.RenderTransform>
+                            </Border>
+                        </Border>
+                    </Grid>
+
+                    <!-- mute -->
+                    <Button x:Name="MuteBtn" Grid.Row="3" Margin="0,12,0,0" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Tag="{Binding}" Click="Mute_Click" Padding="0,7">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="MuteGlyph" Style="{StaticResource Glyph}" Text="&#xE767;" FontSize="13"/>
+                            <TextBlock x:Name="MuteText" Text="{l:L Mix_Mute}" Margin="6,0,0,0" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                    <Setter TargetName="MuteBtn" Property="Background" Value="{DynamicResource DangerBrush}"/>
+                    <Setter TargetName="MuteBtn" Property="Foreground" Value="White"/>
+                    <Setter TargetName="MuteGlyph" Property="Text" Value="&#xE74F;"/>
+                    <Setter TargetName="MuteText" Property="Text" Value="{l:L Mix_Muted}"/>
+                    <Setter TargetName="Strip" Property="Opacity" Value="0.8"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDevice}" Value="True">
+                    <Setter TargetName="Strip" Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="30,6,30,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,20">
+            <CheckBox DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:L Mix_OnlyPlaying}"
+                      IsChecked="{Binding Settings.OnlyPlayingSessions, Source={x:Static root:AppState.Current}}"
+                      Click="OnlyPlaying_Click"/>
+            <StackPanel>
+                <TextBlock Text="{l:L Nav_Mixer}" Style="{StaticResource H1}"/>
+                <TextBlock Text="{l:L Mix_Subtitle}" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                      PreviewMouseWheel="Scroller_Wheel" x:Name="Scroller">
+            <StackPanel Orientation="Horizontal">
+                <ItemsControl x:Name="Devices" ItemTemplate="{StaticResource StripTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <Border Width="1" Background="{DynamicResource LineBrush}" Margin="6,10,18,10"/>
+                <ItemsControl x:Name="Apps" ItemTemplate="{StaticResource StripTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <StackPanel x:Name="NoApps" VerticalAlignment="Center" Width="260" Margin="10,0">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE9E9;" FontSize="36" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock Text="{l:L Mix_NoApps}" Style="{StaticResource Muted}" TextAlignment="Center" Margin="0,10,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
